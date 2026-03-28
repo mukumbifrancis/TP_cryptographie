@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outil de Chiffrement/Déchiffrement Poly-algorithmique</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 5px solid var(--secondary-color);
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .app-description {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .algorithm-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--secondary-color);
+        }
+        
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .algorithm-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .algorithm-card .algorithm-type {
+            display: inline-block;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .algorithm-card .classical {
+            background-color: #d5f4e6;
+            color: #138d75;
+        }
+        
+        .algorithm-card .modern {
+            background-color: #d6eaf8;
+            color: #2e86c1;
+        }
+        
+        .main-tool {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background-color: transparent;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: var(--secondary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d5dbdb;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .result-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .result-container h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        #result {
+            white-space: pre-wrap;
+            word-break: break-word;
+            padding: 1rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .file-info {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+        
+        .code-explanation {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .code-explanation h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .explanation-content {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .algorithm-explanation {
+            margin-top: 2rem;
+        }
+        
+        .algorithm-explanation h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+        }
+        
+        .code-snippet {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background-color: var(--accent-color);
+        }
+        
+        @media (max-width: 768px) {
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-lock"></i> Outil de Chiffrement/Déchiffrement</h1>
+            <p class="subtitle">Chiffrez et déchiffrez textes, fichiers et dossiers avec 9 algorithmes cryptographiques</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="app-description">
+            <p>Cette application permet de chiffrer et déchiffrer des données en utilisant différents algorithmes cryptographiques classiques et modernes. Vous pouvez traiter du texte directement, ou bien des fichiers et dossiers (qui seront convertis en texte base64 avant chiffrement).</p>
+        </div>
+        
+        <div class="algorithm-grid">
+            <div class="algorithm-card">
+                <h3>César</h3>
+                <span class="algorithm-type classical">Chiffrement par décalage</span>
+                <p>Chiffrement par substitution où chaque lettre est décalée d'un nombre fixe de positions dans l'alphabet.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Affine</h3>
+                <span class="algorithm-type classical">Chiffrement linéaire</span>
+                <p>Chiffrement par substitution utilisant une fonction affine sur les indices des lettres.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Vigenère</h3>
+                <span class="algorithm-type classical">Chiffrement polyalphabétique</span>
+                <p>Utilise une série de chiffrements de César basés sur les lettres d'une clé.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Hill</h3>
+                <span class="algorithm-type classical">Chiffrement par matrice</span>
+                <p>Chiffrement par blocs utilisant l'algèbre linéaire et la multiplication de matrices.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Rail Fence</h3>
+                <span class="algorithm-type classical">Chiffrement par transposition</span>
+                <p>Algorithme de transposition qui écrit le texte en zigzag sur un nombre défini de rails.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Vernam</h3>
+                <span class="algorithm-type classical">Chiffrement par masque jetable</span>
+                <p>Chiffrement théoriquement incassable quand la clé est aléatoire, de longueur égale au message et utilisée une seule fois.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>AES</h3>
+                <span class="algorithm-type modern">Chiffrement symétrique moderne</span>
+                <p>Standard de chiffrement avancé, algorithme symétrique par blocs largement utilisé et sécurisé.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>DES</h3>
+                <span class="algorithm-type modern">Standard de chiffrement de données</span>
+                <p>Ancien standard de chiffrement par blocs de 64 bits avec une clé de 56 bits.</p>
+            </div>
+            
+            <div class="algorithm-card">
+                <h3>Triple DES</h3>
+                <span class="algorithm-type modern">DES appliqué trois fois</span>
+                <p>Amélioration de DES appliquant trois fois l'algorithme avec différentes clés.</p>
+            </div>
+        </div>
+        
+        <div class="main-tool">
+            <div class="tabs">
+                <button class="tab active" data-tab="text-tab">Texte</button>
+                <button class="tab" data-tab="file-tab">Fichier</button>
+                <button class="tab" data-tab="folder-tab">Dossier</button>
+            </div>
+            
+            <div id="text-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="algorithm">Sélectionnez l'algorithme :</label>
+                    <select id="algorithm">
+                        <option value="cesar">César</option>
+                        <option value="affine">Affine</option>
+                        <option value="vigenere">Vigenère</option>
+                        <option value="hill">Hill</option>
+                        <option value="railfence">Rail Fence</option>
+                        <option value="vernam">Vernam</option>
+                        <option value="aes">AES</option>
+                        <option value="des">DES</option>
+                        <option value="tripledes">Triple DES</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="key">Clé de chiffrement :</label>
+                    <input type="text" id="key" placeholder="Entrez votre clé (ex: 3 pour César, 'KEY' pour Vigenère)">
+                    <small id="key-description">Pour César: un nombre entier. Pour Affine: deux nombres séparés par une virgule (a,b). Pour Hill: une matrice (ex: 2,3,5,7 pour une 2x2).</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="input-text">Texte à traiter :</label>
+                    <textarea id="input-text" placeholder="Entrez le texte à chiffrer ou à déchiffrer"></textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="encrypt-text">
+                        <i class="fas fa-lock"></i> Chiffrer le texte
+                    </button>
+                    <button class="btn btn-secondary" id="decrypt-text">
+                        <i class="fas fa-unlock"></i> Déchiffrer le texte
+                    </button>
+                    <button class="btn btn-danger" id="clear-text">
+                        <i class="fas fa-trash"></i> Effacer
+                    </button>
+                </div>
+            </div>
+            
+            <div id="file-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="file-algorithm">Sélectionnez l'algorithme :</label>
+                    <select id="file-algorithm">
+                        <option value="aes">AES</option>
+                        <option value="des">DES</option>
+                        <option value="tripledes">Triple DES</option>
+                        <option value="vernam">Vernam</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="file-key">Clé de chiffrement :</label>
+                    <input type="text" id="file-key" placeholder="Entrez votre clé">
+                </div>
+                
+                <div class="form-group">
+                    <label for="file-input">Sélectionnez un fichier :</label>
+                    <input type="file" id="file-input">
+                    <div class="file-info" id="file-info">Aucun fichier sélectionné</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="encrypt-file">
+                        <i class="fas fa-file-lock"></i> Chiffrer le fichier
+                    </button>
+                    <button class="btn btn-secondary" id="decrypt-file">
+                        <i class="fas fa-file-unlock"></i> Déchiffrer le fichier
+                    </button>
+                </div>
+            </div>
+            
+            <div id="folder-tab" class="tab-content">
+                <div class="form-group">
+                    <p>Pour des raisons de sécurité, le chiffrement de dossiers directement dans le navigateur est limité. Vous pouvez sélectionner plusieurs fichiers à la fois dans l'onglet "Fichier" pour les traiter en batch.</p>
+                    <p>Pour un traitement complet de dossiers, une application desktop serait plus appropriée.</p>
+                </div>
+            </div>
+            
+            <div class="result-container">
+                <h3>Résultat :</h3>
+                <div id="result">Aucun résultat pour le moment...</div>
+            </div>
+        </div>
+    </script>
+</body>
+</html>
